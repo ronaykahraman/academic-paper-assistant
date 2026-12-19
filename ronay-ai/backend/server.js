@@ -4,7 +4,7 @@ const cors = require("cors");
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
-
+app.use("/api", require("./pdfRoutes"));
 const OLLAMA_URL = "http://localhost:11434/api/chat";
 const MODEL = "gemma3:4b";
 const PORT = 3001;
