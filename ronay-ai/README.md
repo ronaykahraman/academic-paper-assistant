@@ -77,4 +77,38 @@ Error responses:
 
 
 Notes: input is cut to 6000 characters. A summary takes a few seconds.
+## Endpoint: POST /api/upload-pdf
 
+Send a PDF as multipart form data with the field name `file`. It reads the text, splits it into chunks and creates embeddings (can take up to a minute for long PDFs).
+
+Success response:
+
+```
+{ "docId": "1", "name": "paper.pdf", "pages": 34, "chunks": 153 }
+```
+
+Errors: 400 (no file), 422 (no readable text), 500 (Ollama not running).
+
+## Endpoint: POST /api/chat-pdf
+
+Request body (JSON):
+
+```
+{ "docId": "1", "question": "What does Theorem 1.2 say?" }
+```
+
+Success response:
+
+```
+{ "answer": "...", "sources": [ { "page": 3, "score": 0.776 } ] }
+```
+
+Errors: 400 (no question), 404 (unknown docId, upload the PDF first), 500 (Ollama not running).
+
+Notes: uploaded documents are kept in memory. If the server restarts, upload the PDF again.
+
+## Extra model needed
+
+```
+ollama pull nomic-embed-text
+```
