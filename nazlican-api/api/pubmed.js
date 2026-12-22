@@ -98,12 +98,26 @@ const publicationTypes = publicationTypeData
             ) || null;
 
             const pmid = String(item.MedlineCitation?.PMID?.["#text"] || item.MedlineCitation?.PMID || "");
+            
+            const articleIds = item.PubmedData?.ArticleIdList?.ArticleId;
 
+const articleIdList = articleIds
+    ? (Array.isArray(articleIds) ? articleIds : [articleIds])
+    : [];
+
+const doiEntry = articleIdList.find(
+    (id) =>
+        typeof id === "object" &&
+        String(id.IdType || id.idType || "").toLowerCase() === "doi"
+);
+
+const doi = doiEntry?.["#text"] || null;
             return {
     source: "PubMed",
     title,
     authors: authorNames,
     year,
+    doi,
     citations: null,
 type: publicationTypes[0] || null,
 publicationType: publicationTypes[0] || null,

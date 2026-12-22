@@ -38,7 +38,10 @@ rl.question("Hangi konuda makale aramak istiyorsunuz? ", async (query) => {
             console.log("Kaynak:", paper.source);
             console.log("Yıl:", paper.year);
             console.log("Link:", paper.url);
+            console.log("DOI:", paper.doi);
             console.log("Benzerlik Puanı:", paper.similarity);
+            console.log("Atıf Puanı:", paper.citationScore);
+            console.log("Güncellik Puanı:", paper.recencyScore);
             console.log("Yayın Türü Puanı:", paper.publicationTypeScore);
             console.log("Yayın Türü:", paper.publicationType || paper.type);
             console.log("Toplam Puan:", paper.finalScore);

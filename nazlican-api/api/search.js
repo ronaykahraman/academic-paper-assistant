@@ -13,10 +13,35 @@ async function searchAllSources(query) {
     try {
         console.log("OpenAlex ve PubMed kaynaklarında arama yapılıyor...");
 
-        const [openAlexResults, pubMedResults] = await Promise.all([
-            searchOpenAlex(query, 10),
-            searchPubMed(query, 10),
-        ]);
+        const [openAlexResponse, pubMedResponse] = await Promise.allSettled([
+    searchOpenAlex(query, 10),
+    searchPubMed(query, 10),
+]);
+
+const openAlexResults =
+    openAlexResponse.status === "fulfilled"
+        ? openAlexResponse.value
+        : [];
+
+const pubMedResults =
+    pubMedResponse.status === "fulfilled"
+        ? pubMedResponse.value
+        : [];
+
+if (openAlexResponse.status === "rejected") {
+    console.error("OpenAlex API hatası:", openAlexResponse.reason.message);
+}
+
+if (pubMedResponse.status === "rejected") {
+    console.error("PubMed API hatası:", pubMedResponse.reason.message);
+}
+
+if (
+    openAlexResponse.status === "rejected" &&
+    pubMedResponse.status === "rejected"
+) {
+    throw new Error("OpenAlex ve PubMed kaynaklarının ikisinde de arama başarısız oldu.");
+}
 
         console.log("OpenAlex sonuçları:", openAlexResults.length);
         console.log("PubMed sonuçları:", pubMedResults.length);
@@ -86,12 +111,10 @@ rankedPapers.forEach((paper, index) => {
     );
 });
 
-        // En iyi 5 makaleyi döndür
-        const topFive = rankedPapers.slice(0, 5);
+        // Sıralanmış tüm makaleleri döndür
+console.log("Sıralanmış tüm makaleler döndürülüyor:", rankedPapers.length);
 
-        console.log("En iyi 5 makale seçildi.");
-
-        return topFive;
+return rankedPapers;
 
     } catch (error) {
         console.error("Makale arama hatası:", error.message);
