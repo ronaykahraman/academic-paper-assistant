@@ -1,0 +1,110 @@
+.summary {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--blue-light);
+}
+
+.summary__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.summary__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.summary__title .icon {
+  color: var(--blue);
+}
+
+.summary > .summary__title + p {
+  margin-top: var(--space-1);
+}
+
+.summary__waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.summary .summary__waiting,
+.summary__line,
+.summary > .summary__error {
+  margin-top: var(--space-3);
+}
+
+.summary__spinner {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #c5d3f0;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: summary-spin 1s linear infinite;
+}
+
+@keyframes summary-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.summary__error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.summary__result {
+  margin-top: var(--space-4);
+}
+
+.summary__text {
+  max-width: 44rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.summary__result > * + * {
+  margin-top: var(--space-3);
+}
+
+.summary__meta,
+.summary__feedback {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.summary__feedback:empty {
+  display: none;
+}
+
+/* Button rows, also used by the PDF panel and the chat */
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 36rem) {
+  .summary .button {
+    padding-inline: 0.625rem;
+    font-size: var(--text-small);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary__spinner {
+    animation: none;
+  }
+}
