@@ -71,12 +71,16 @@ async function rankPapers(query, papers) {
     );
 
     // Güncellik puanı
-    const age = Math.max(
-      0,
-      currentYear - (paper.year || currentYear)
-    );
+    const publicationYear = Number(paper.year);
 
-    const recencyScore = Math.max(0, 1 - age / 10);
+const hasValidYear =
+  Number.isInteger(publicationYear) &&
+  publicationYear >= 1800 &&
+  publicationYear <= currentYear;
+
+const recencyScore = hasValidYear
+  ? Math.max(0, 1 - (currentYear - publicationYear) / 10)
+  : null;
 
     // Atıf puanı
     const citationScore =
@@ -95,27 +99,47 @@ async function rankPapers(query, papers) {
 
     let finalScore;
 
-    if (citationScore !== null) {
-      finalScore =
-        similarity * 0.55 +
-        citationScore * 0.20 +
-        recencyScore * 0.15 +
-        publicationTypeScore * 0.10;
-    } else {
-      finalScore =
-        similarity * 0.70 +
-        recencyScore * 0.20 +
-        publicationTypeScore * 0.10;
-    }
+if (citationScore !== null && recencyScore !== null) {
+  finalScore =
+    similarity * 0.55 +
+    citationScore * 0.20 +
+    recencyScore * 0.15 +
+    publicationTypeScore * 0.10;
+
+} else if (citationScore === null && recencyScore !== null) {
+  finalScore =
+    similarity * 0.70 +
+    recencyScore * 0.20 +
+    publicationTypeScore * 0.10;
+
+} else if (citationScore !== null && recencyScore === null) {
+  finalScore =
+    similarity * (0.55 / 0.85) +
+    citationScore * (0.20 / 0.85) +
+    publicationTypeScore * (0.10 / 0.85);
+
+} else {
+  finalScore =
+    similarity * (0.70 / 0.80) +
+    publicationTypeScore * (0.10 / 0.80);
+}
 
     return {
-      ...paper,
-      similarity: Number(similarity.toFixed(4)),
-      publicationTypeScore: Number(
-        publicationTypeScore.toFixed(4)
-      ),
-      finalScore: Number(finalScore.toFixed(4)),
-    };
+  ...paper,
+  similarity: Number(similarity.toFixed(4)),
+  citationScore:
+    citationScore !== null
+      ? Number(citationScore.toFixed(4))
+      : null,
+  recencyScore:
+  recencyScore !== null
+    ? Number(recencyScore.toFixed(4))
+    : null,
+  publicationTypeScore: Number(
+    publicationTypeScore.toFixed(4)
+  ),
+  finalScore: Number(finalScore.toFixed(4)),
+};
   });
 
   return scoredPapers.sort(
