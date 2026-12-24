@@ -12,7 +12,7 @@ const upload = multer({
 
 const OLLAMA_URL = "http://localhost:11434/api/chat";
 const MODEL = "gemma3:4b";
-const OVERVIEW = /main (goal|aim|purpose|idea|contribution)|(paper|article|study) about|summar|abstract|ana amac|amacı|özet|ne hakkında/i;
+const OVERVIEW = /(main|primary|key) (goal|aim|purpose|objective|idea|contribution|focus)|(goal|aim|purpose|objective) of|(paper|article|study|survey) about|summar|abstract|ana (amac|hedef|fikir)|amacı|özet|ne hakkında/i;
 
 const documents = new Map();
 let nextId = 1;
@@ -81,7 +81,8 @@ router.post("/chat-pdf", async (req, res) => {
             content:
               "You answer questions about an academic paper. Use only the provided passages. " +
               "Answer briefly and end each sentence with the passage it comes from, like [S1]. " +
-              "If the answer is not in the passages, say only: I could not find this in the document. " +
+              "A paper's objective is often stated as 'this paper', 'this survey' or 'we'. " +
+              "Say 'I could not find this in the document.' only if no passage is related. " +
               "Do not invent facts, links, or references.",
           },
           { role: "user", content: "Passages:\n" + context + "\n\nQuestion: " + question },
