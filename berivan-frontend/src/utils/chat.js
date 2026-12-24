@@ -47,7 +47,15 @@ function readSource(source) {
     excerpt: cleanText(source?.excerpt) || null,
     chunkId: cleanText(source?.chunkId) || null,
   }
-  return Object.values(details).some((value) => value !== null) ? details : null
+  if (!Object.values(details).some((value) => value !== null)) {
+    return null
+  }
+
+  return {
+    ...details,
+    cited: source?.cited === true,
+    score: Number.isFinite(source?.score) ? source.score : null,
+  }
 }
 
 /**

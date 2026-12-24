@@ -32,9 +32,21 @@ export async function askPdf({ documentId, question }, { signal } = {}) {
   const insufficientEvidence =
     /^I could not find this in the document\.?$/i.test(answer)
 
-  const pages = Array.isArray(data.sources)
-    ? data.sources.map(source => source?.page)
-        .filter(page => Number.isInteger(page) && page > 0)
+  const sources = Array.isArray(data.sources)
+    ? data.sources
+        .filter(source =>
+          Number.isInteger(source?.page) && source.page > 0
+        )
+        .map(source => ({
+          pageNumber: source.page,
+          excerpt: typeof source.excerpt === 'string'
+            ? source.excerpt.trim()
+            : null,
+          cited: source.cited === true,
+          score: Number.isFinite(source.score)
+            ? source.score
+            : null,
+        }))
     : []
 
   return {
@@ -45,7 +57,7 @@ export async function askPdf({ documentId, question }, { signal } = {}) {
     answer: insufficientEvidence ? null : answer,
     sources: insufficientEvidence
       ? []
-      : [...new Set(pages)].map(pageNumber => ({ pageNumber })),
+      : sources,
     isDemo: false,
     model: null,
   }

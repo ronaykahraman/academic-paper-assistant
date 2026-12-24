@@ -35,7 +35,9 @@ function Outcome({ turn, onSourceClick }) {
         </p>
       )
     default:
-      return <ChatAnswer response={turn.response} onSourceClick={onSourceClick} />
+      return <ChatAnswer response={turn.response} onSourceClick={(page, excerpts) =>
+        onSourceClick(page, excerpts, turn.id)
+      } />
   }
 }
 

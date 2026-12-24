@@ -21,6 +21,14 @@ export default function PdfUploadPage({ upload, chat }) {
   const { leavePage: leaveChat } = chat
   const [preview, setPreview] = useState(null)
   const page = preview?.file === file ? preview.page : 1
+  const excerpts =
+    preview?.file === file &&
+    chat.turns.some(turn =>
+      turn.id === preview.turnId &&
+      turn.status === 'answered'
+    )
+      ? preview.excerpts
+      : undefined
   const inputRef = useRef(null)
   const panelRef = useRef(null)
 
@@ -119,6 +127,7 @@ export default function PdfUploadPage({ upload, chat }) {
               key={state.result.documentId}
               file={file}
               page={page}
+              excerpts={excerpts}
               onPageChange={(page) => setPreview({ file, page })}
             />
 </Suspense>
@@ -131,11 +140,11 @@ export default function PdfUploadPage({ upload, chat }) {
         <PdfChat
           file={file}
           chat={chat}
-          onSourceClick={(page) => {
+          onSourceClick={(page, excerpts = [], turnId) => {
             if (!file || status !== 'ready') return
             if (!Number.isInteger(page) || page < 1) return
             if (state.result.pageCount && page > state.result.pageCount) return
-            setPreview({ file, page })
+            setPreview({ file, page, excerpts, turnId })
             document.querySelector('.pdf-viewer')
               ?.scrollIntoView({ block: 'nearest' })
           }}

@@ -178,3 +178,72 @@
   min-width: 36px;
   padding-inline: 10px;
 }
+
+/* PDF evidence highlighting */
+
+.pdf-viewer__page {
+  position: relative;
+  margin-inline: auto;
+}
+
+.pdf-viewer__page canvas {
+  width: 100%;
+  height: auto;
+}
+
+.pdf-viewer__highlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pdf-viewer__highlight {
+  position: absolute;
+  background: rgba(255, 215, 0, 0.35);
+  mix-blend-mode: multiply;
+}
+
+
+/* Hidden PDF text layer for evidence positioning */
+
+.pdf-viewer__text-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-viewer__text-layer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  transform-origin: 0 0;
+}
+
+.pdf-viewer__text-layer > :not(.markedContent),
+.pdf-viewer__text-layer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+    scale(var(--min-font-size-inv));
+}
+
+.pdf-viewer__text-layer .markedContent {
+  display: contents;
+}
