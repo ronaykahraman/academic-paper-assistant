@@ -78,13 +78,10 @@ An alternative backend URL can be configured in a local
 - PDF preview and page navigation: implemented.
 - Academic search and ranking: connected to the real backend.
 - PubMed search: verified through integration tests.
-- OpenAlex search: full frontend verification pending due to rate limiting.
-- Exact evidence highlighting: pending backend support.
 
 ## Known Limitations
 
 - External source failures may cause incomplete search results.
-- Some PubMed metadata requires character decoding and publication type normalization.
 - Missing citation data is displayed as unavailable.
 - AI response times depend on hardware and model inference.
 - Removing a PDF clears frontend state, not backend memory.
