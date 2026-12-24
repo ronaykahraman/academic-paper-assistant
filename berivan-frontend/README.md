@@ -19,7 +19,8 @@ A responsive academic research interface built with React and Vite.
 - PDF upload and validation
 - Interactive PDF preview with zoom and page navigation
 - PDF-based AI question answering
-- Clickable retrieved page references
+- Clickable cited passages and other retrieved pages
+- Yellow highlighting of cited passages in the PDF preview
 - Loading, error, cancellation and retry states
 - Responsive desktop and mobile layouts
 
@@ -70,12 +71,13 @@ An alternative backend URL can be configured in a local
 | POST | /api/summarize | Abstract summarization |
 | POST | /api/upload-pdf | PDF processing |
 | POST | /api/chat-pdf | PDF question answering |
+| DELETE | /api/pdf/:docId | Remove processed PDF from backend memory |
 
 ## Current Integration Status
 
 - AI Summary: connected to the local backend.
 - PDF upload and chat: connected to the local backend.
-- PDF preview and page navigation: implemented.
+- PDF preview, page navigation and cited passage highlighting: implemented.
 - Academic search and ranking: connected to the real backend.
 - PubMed search: verified through integration tests.
 
@@ -84,9 +86,9 @@ An alternative backend URL can be configured in a local
 - External source failures may cause incomplete search results.
 - Missing citation data is displayed as unavailable.
 - AI response times depend on hardware and model inference.
-- Removing a PDF clears frontend state, not backend memory.
 
-Retrieved pages are candidate evidence, not verified citations.
+Highlighted passages represent text chunks cited by the AI, not independently verified evidence.
+Highlighting requires an unambiguous text match in the PDF.
 AI-generated answers may contain mistakes.
 
 The frontend accepts PDF files up to 10 MB.

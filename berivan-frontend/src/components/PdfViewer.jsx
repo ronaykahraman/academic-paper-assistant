@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
+import { getDocument, GlobalWorkerOptions, TextLayer } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+
+import { getHighlightRects } from '../utils/pdfHighlight.js'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
-export default function PdfViewer({ file, page, onPageChange }) {
+export default function PdfViewer({ file, page, excerpts, onPageChange }) {
   const canvasRef = useRef(null)
+  const [highlightResult, setHighlightResult] = useState(null)
   const [pdf, setPdf] = useState(null)
   const [zoom, setZoom] = useState(1)
   const [error, setError] = useState('')
@@ -41,6 +44,8 @@ export default function PdfViewer({ file, page, onPageChange }) {
 
     let active = true
     let renderTask
+    let textLayer
+    let container
 
     async function render() {
       try {
@@ -59,6 +64,45 @@ export default function PdfViewer({ file, page, onPageChange }) {
         })
 
         await renderTask.promise
+        if (!active) return
+
+        let rectangles = []
+
+        if (excerpts?.length) {
+          try {
+            const content = await pdfPage.getTextContent()
+            if (!active) return
+
+            container = document.createElement('div')
+            container.className = 'pdf-viewer__text-layer'
+            container.setAttribute('aria-hidden', 'true')
+            container.style.setProperty('--total-scale-factor', viewport.scale)
+            container.style.setProperty('--scale-round-x', '1px')
+            container.style.setProperty('--scale-round-y', '1px')
+            document.body.appendChild(container)
+
+            textLayer = new TextLayer({
+              textContentSource: content,
+              container,
+              viewport,
+            })
+
+            await textLayer.render()
+            if (!active) return
+
+            rectangles = getHighlightRects(
+              textLayer, container, excerpts
+            )
+          } catch {
+            rectangles = []
+          } finally {
+            container?.remove()
+          }
+        }
+
+        if (active) {
+          setHighlightResult({ page, zoom, excerpts, rectangles })
+        }
       } catch {
         if (active) setError('Could not display this page.')
       }
@@ -69,8 +113,17 @@ export default function PdfViewer({ file, page, onPageChange }) {
     return () => {
       active = false
       renderTask?.cancel()
+      textLayer?.cancel()
+      container?.remove()
     }
-  }, [pdf, page, zoom])
+  }, [pdf, page, zoom, excerpts])
+
+  const rectangles =
+    highlightResult?.page === page &&
+    highlightResult?.zoom === zoom &&
+    highlightResult?.excerpts === excerpts
+      ? highlightResult.rectangles
+      : []
 
   if (error) return <p role="alert">{error}</p>
 
@@ -127,11 +180,29 @@ export default function PdfViewer({ file, page, onPageChange }) {
       )}
 
       <div className="pdf-viewer__content">
-        <canvas
-          ref={canvasRef}
-          aria-label={`PDF page ${page}`}
-          style={{ width: `${zoom * 100}%`, height: 'auto' }}
-        />
+        <div
+          className="pdf-viewer__page"
+          style={{ width: `${zoom * 100}%` }}
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label={`PDF page ${page}`}
+          />
+          <div className="pdf-viewer__highlights" aria-hidden="true">
+            {rectangles.map((rect, index) => (
+              <div
+                key={index}
+                className="pdf-viewer__highlight"
+                style={{
+                  left: `${rect.left}%`,
+                  top: `${rect.top}%`,
+                  width: `${rect.width}%`,
+                  height: `${rect.height}%`,
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
