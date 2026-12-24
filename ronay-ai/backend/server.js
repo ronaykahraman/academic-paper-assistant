@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const { searchAllSources } = require("../../nazlican-api/api/search");
+const { abortOnClose } = require("./abort");
 
 const app = express();
 app.use(cors());
@@ -53,10 +54,12 @@ app.post("/api/summarize", async (req, res) => {
 
   // Small model: keep the input short
   const trimmed = text.slice(0, 6000);
+  const signal = abortOnClose(res);
 
   try {
     const response = await fetch(OLLAMA_URL, {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
@@ -83,6 +86,7 @@ app.post("/api/summarize", async (req, res) => {
     const data = await response.json();
     res.json({ summary: data.message.content.trim() });
   } catch (err) {
+    if (signal.aborted) return;
     console.error(err.message);
     res.status(500).json({ error: "Could not get a summary. Is Ollama running?" });
   }

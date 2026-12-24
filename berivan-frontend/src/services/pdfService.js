@@ -29,5 +29,8 @@ export async function processPdf({ file }, { signal } = {}) {
   }
 }
 
-// The backend does not currently expose a deletion endpoint.
-export async function releasePdf() {}
+export async function releasePdf(documentId) {
+  await fetch(`${API_BASE_URL}/api/pdf/${encodeURIComponent(documentId)}`, {
+    method: 'DELETE',
+  })
+}
