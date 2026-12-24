@@ -12,7 +12,7 @@ A responsive academic research interface built with React and Vite.
 
 ## Features
 
-- Academic paper search interface
+- Academic paper search through the backend API
 - Top 5 recommended papers and other results
 - Ranking score breakdown (Why this paper?)
 - AI-generated abstract summaries
@@ -49,7 +49,10 @@ Ensure Ollama is running.
 In a separate terminal, from the repository root:
 
 ```bash
-cd ronay-ai/backend
+cd nazlican-api
+npm ci
+
+cd ../ronay-ai/backend
 npm ci
 node server.js
 ```
@@ -63,6 +66,7 @@ An alternative backend URL can be configured in a local
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| POST | /api/search | Academic paper search and ranking |
 | POST | /api/summarize | Abstract summarization |
 | POST | /api/upload-pdf | PDF processing |
 | POST | /api/chat-pdf | PDF question answering |
@@ -72,9 +76,18 @@ An alternative backend URL can be configured in a local
 - AI Summary: connected to the local backend.
 - PDF upload and chat: connected to the local backend.
 - PDF preview and page navigation: implemented.
-- Academic search and ranking: currently use demo data.
-- OpenAlex and PubMed integration: pending backend endpoint.
+- Academic search and ranking: connected to the real backend.
+- PubMed search: verified through integration tests.
+- OpenAlex search: full frontend verification pending due to rate limiting.
 - Exact evidence highlighting: pending backend support.
+
+## Known Limitations
+
+- External source failures may cause incomplete search results.
+- Some PubMed metadata requires character decoding and publication type normalization.
+- Missing citation data is displayed as unavailable.
+- AI response times depend on hardware and model inference.
+- Removing a PDF clears frontend state, not backend memory.
 
 Retrieved pages are candidate evidence, not verified citations.
 AI-generated answers may contain mistakes.
