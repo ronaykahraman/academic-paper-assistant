@@ -7,6 +7,18 @@ const parser = new XMLParser({
     attributeNamePrefix: "",
 });
 
+function decodeXmlEntities(value) {
+    if (typeof value !== "string") return value;
+
+    return value
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+            String.fromCodePoint(parseInt(hex, 16))
+        )
+        .replace(/&#(\d+);/g, (_, decimal) =>
+            String.fromCodePoint(parseInt(decimal, 10))
+        );
+}
+
 async function searchPubMed(query, maxResults = 10) {
     try {
         // 1. Konuya göre makale ID'lerini bul
@@ -86,8 +98,8 @@ const publicationTypes = publicationTypeData
             const authors = Array.isArray(authorData) ? authorData : [authorData];
 
             const authorNames = authors.map((author) => {
-                const lastName = author.LastName || "";
-                const foreName = author.ForeName || "";
+                const lastName = decodeXmlEntities(author.LastName || "");
+                const foreName = decodeXmlEntities(author.ForeName || "");
                 return `${foreName} ${lastName}`.trim();
             }).filter(Boolean);
 
@@ -112,6 +124,18 @@ const doiEntry = articleIdList.find(
 );
 
 const doi = doiEntry?.["#text"] || null;
+const preferredType =
+    publicationTypes.find(t =>
+        /systematic review|meta-analysis/i.test(t)
+    ) ||
+    publicationTypes.find(t =>
+        /review/i.test(t)
+    ) ||
+    publicationTypes.find(t =>
+        /editorial|letter/i.test(t)
+    ) ||
+    publicationTypes[0] ||
+    null;
             return {
     source: "PubMed",
     title,
@@ -119,8 +143,8 @@ const doi = doiEntry?.["#text"] || null;
     year,
     doi,
     citations: null,
-type: publicationTypes[0] || null,
-publicationType: publicationTypes[0] || null,
+type: preferredType,
+publicationType: preferredType,
 abstract,
     url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
     pmid,

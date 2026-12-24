@@ -11,7 +11,10 @@ async function embedTexts(texts, prefix = "", batchSize = 16, signal) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: EMBED_MODEL, input: batch }),
     });
-    if (!res.ok) throw new Error("Embedding failed with status " + res.status);
+    if (!res.ok) {
+  const errorText = await res.text();
+  throw new Error("Embedding failed with status " + res.status + ": " + errorText);
+}
     const data = await res.json();
     all.push(...data.embeddings);
   }

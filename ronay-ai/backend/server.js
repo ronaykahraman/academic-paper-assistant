@@ -9,37 +9,40 @@ app.use(express.json({ limit: "2mb" }));
 app.use("/api", require("./pdfRoutes"));
 // Akademik makale arama endpoint'i
 app.post("/api/search", async (req, res) => {
-  const { query } = req.body;
+const { query } = req.body;
 
-  // Arama konusu kontrolü
-  if (!query || typeof query !== "string" || !query.trim()) {
-    return res.status(400).json({
-      error: "Arama konusu boş olamaz."
-    });
-  }
+if (!query || typeof query !== "string" || !query.trim()) {
+return res.status(400).json({
+success: false,
+error: "Arama konusu boş olamaz."
+});
+}
 
-  try {
-    console.log("Makale arama isteği:", query);
+try {
+console.log("Makale arama isteği:", query);
 
-    // Senin makale arama algoritmanı çalıştır
-    const rankedPapers = await searchAllSources(query.trim());
+const result = await searchAllSources(query.trim());
 
-    // Sonuçları frontend'e gönder
-    res.json({
-      success: true,
-      query: query.trim(),
-      totalResults: rankedPapers.length,
-      papers: rankedPapers
-    });
+const papers = result.papers;
+const sourceStatus = result.sourceStatus;
 
-  } catch (error) {
-    console.error("Makale arama endpoint hatası:", error.message);
+res.json({
+  success: true,
+  query: query.trim(),
+  totalResults: papers.length,
+  sourceStatus: sourceStatus,
+  papers: papers
+});
 
-    res.status(500).json({
-      success: false,
-      error: "Makale arama işlemi başarısız oldu."
-    });
-  }
+} catch (error) {
+console.error("Makale arama endpoint hatası:", error.message);
+
+res.status(500).json({
+  success: false,
+  error: "Makale arama işlemi başarısız oldu."
+});
+
+}
 });
 const OLLAMA_URL = "http://localhost:11434/api/chat";
 const MODEL = "gemma3:4b";
